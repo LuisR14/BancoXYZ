@@ -25,9 +25,17 @@ pnpm start
 
 Después, pulsa `a` para abrir Android, `i` para abrir iOS o escanea el código QR con Expo Go.
 
-La app usa por defecto una API simulada, así que no necesita backend. Para entrar, usa las
-credenciales de prueba de
-[`mockDatabase.ts`](src/services/api/mock/mockDatabase.ts).
+La app usa por defecto una API simulada, así que no necesita backend.
+
+### Usuario de prueba
+
+| Correo | Contraseña |
+| --- | --- |
+| `demo@bancoxyz.test` | `Demo1234` |
+
+Es un usuario ficticio de la API simulada, definido en
+[`mockDatabase.ts`](src/services/api/mock/mockDatabase.ts). Si cambias la contraseña desde el perfil,
+vuelve a ser esta al reiniciar la app.
 
 ### Usar una API real
 
