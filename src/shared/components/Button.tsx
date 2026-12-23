@@ -7,11 +7,13 @@ type ButtonProps = {
   title: string;
   onPress: () => void;
   isLoading?: boolean;
+  variant?: 'primary' | 'secondary';
 };
 
 const PRESS_DURATION_MS = 120;
 
-export function Button({ title, onPress, isLoading = false }: ButtonProps) {
+export function Button({ title, onPress, isLoading = false, variant = 'primary' }: ButtonProps) {
+  const isSecondary = variant === 'secondary';
   const scale = useSharedValue(1);
   const animatedStyle = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
 
@@ -25,12 +27,12 @@ export function Button({ title, onPress, isLoading = false }: ButtonProps) {
         onPress={onPress}
         onPressIn={() => scale.set(withTiming(0.97, { duration: PRESS_DURATION_MS }))}
         onPressOut={() => scale.set(withTiming(1, { duration: PRESS_DURATION_MS }))}
-        style={styles.button}
+        style={[styles.button, isSecondary && styles.buttonSecondary]}
       >
         {isLoading ? (
-          <ActivityIndicator color={colors.onPrimary} />
+          <ActivityIndicator color={isSecondary ? colors.primary : colors.onPrimary} />
         ) : (
-          <Text style={styles.title}>{title}</Text>
+          <Text style={[styles.title, isSecondary && styles.titleSecondary]}>{title}</Text>
         )}
       </Pressable>
     </Animated.View>
@@ -46,5 +48,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
     backgroundColor: colors.primary,
   },
+  buttonSecondary: { borderWidth: 1.5, borderColor: colors.primary, backgroundColor: colors.surface },
   title: { ...typography.body, fontWeight: '600', color: colors.onPrimary },
+  titleSecondary: { color: colors.primary },
 });
