@@ -39,9 +39,19 @@ API sabe si responde un servidor o la simulación.
 | Sesión | Context (`AuthContext`) | Usuario actual |
 | Interfaz | `useState` o React Hook Form | Filtros y formularios |
 
-No hay Redux ni Zustand. Fuera de los datos del servidor, lo único global es la sesión, que cambia
-al entrar o salir. Un store tendría sentido si varias pantallas compartieran estado de cliente que
-cambia a menudo.
+### Por qué no Redux
+
+La app no maneja un volumen ni una estructura de datos que lo justifique: un saldo, una lista de
+transferencias y un usuario. Además, el saldo y las transferencias son datos del servidor, y TanStack
+Query ya se encarga de su caché, su carga y su actualización. Con Redux habría que copiarlos a un
+store y mantenerlos sincronizados.
+
+Sin esos datos, lo único global es la sesión, que solo cambia al entrar o salir. Para eso basta un
+Context. Redux añadiría un store, slices y selectores sin resolver un problema actual.
+
+**Cuándo lo usaría:** si varias pantallas modificaran el mismo estado de cliente, si hubiera flujos
+largos con muchos pasos que dependen entre sí, o si un equipo grande necesitara un historial de
+acciones para depurar. Para un estado global pequeño, consideraría antes Zustand.
 
 ## Librerías
 
@@ -53,6 +63,7 @@ cambia a menudo.
 | Datos del servidor | TanStack Query | Redux Toolkit, `useEffect` |
 | Guardar la sesión | `expo-secure-store` | AsyncStorage |
 | Formularios | React Hook Form | `useState` |
+| Estilos | `StyleSheet` y un tema propio | Unistyles |
 | Animaciones | Reanimated | `Animated` de React Native |
 | Fechas | Selector nativo e `Intl` | Calendario en JavaScript, date-fns |
 | Pruebas | Jest y Testing Library | Pruebas de extremo a extremo |
@@ -138,6 +149,24 @@ puede superar el saldo, pero una programada sí, porque se cobra más adelante. 
 **Por qué no un esquema con Zod:** son dos formularios con pocas reglas. Se justificaría al crecer
 las validaciones o para comprobar también las respuestas del servidor.
 
+### StyleSheet y un tema propio
+
+Los colores, espacios, radios y tamaños de texto se definen en `src/theme`, y los componentes los usan
+con `StyleSheet`. No requiere dependencias ni configuración.
+
+**Por qué no Unistyles:** es una buena librería, con una API parecida a `StyleSheet`. Aporta temas que
+cambian sin volver a renderizar, variantes y estilos según el tamaño de pantalla. Se descartó aquí
+por dos motivos:
+
+- **No funciona en Expo Go**, porque incluye código nativo propio. Quien revise la prueba tendría que
+  compilar la app con Xcode o Android Studio en lugar de escanear un código QR.
+- **Sus ventajas no se aprovecharían.** La app tiene un solo tema y un diseño que se adapta con
+  flexbox.
+
+**Cuándo lo usaría:** con modo oscuro, varias marcas o diseños específicos para tablet, en un proyecto
+que ya use compilaciones de desarrollo. Como los valores del tema están centralizados, la migración
+sería gradual.
+
 ### Reanimated
 
 Las animaciones se ejecutan en el hilo de interfaz, por lo que siguen fluidas aunque JavaScript esté
@@ -168,8 +197,8 @@ mano en Android y iOS.
 
 ### Lo que no se añadió
 
-- **Librería de componentes o estilos:** con pocos componentes propios, `StyleSheet` y un archivo de
-  tema bastan para mantener un diseño coherente.
+- **Librería de componentes:** con pocos componentes propios, `StyleSheet` y un archivo de tema bastan
+  para mantener un diseño coherente.
 - **FlashList:** `FlatList` ya monta solo las filas cercanas a la pantalla. Se cambiaría si una
   medición con listas largas mostrara un problema.
 
