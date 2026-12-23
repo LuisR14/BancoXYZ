@@ -9,7 +9,7 @@ El criterio general fue añadir una dependencia solo si resuelve un problema que
 
 ### Carpetas por funcionalidad
 
-El código se agrupa por dominio (`auth`, `account`, `transfers`) y no por tipo de archivo. Para
+El código se agrupa por dominio (`auth`, `account`, `transfers`, `profile`) y no por tipo de archivo. Para
 cambiar las transferencias se trabaja en `features/transfers`, donde están su API, sus hooks, sus
 componentes y sus pantallas. Lo que usan varios dominios vive en `shared`.
 
@@ -37,6 +37,7 @@ API sabe si responde un servidor o la simulación.
 | --- | --- | --- |
 | Datos del servidor | TanStack Query | Saldo y transferencias |
 | Sesión | Context (`AuthContext`) | Usuario actual |
+| Preferencias | Context (`PreferencesContext`) | Bloqueo de la app y saldo oculto |
 | Interfaz | `useState` o React Hook Form | Filtros y formularios |
 
 ### Por qué no Redux
@@ -46,7 +47,7 @@ transferencias y un usuario. Además, el saldo y las transferencias son datos de
 Query ya se encarga de su caché, su carga y su actualización. Con Redux habría que copiarlos a un
 store y mantenerlos sincronizados.
 
-Sin esos datos, lo único global es la sesión, que solo cambia al entrar o salir. Para eso basta un
+Sin esos datos, lo único global son la sesión y dos preferencias, que cambian muy poco. Para eso basta
 Context. Redux añadiría un store, slices y selectores sin resolver un problema actual.
 
 **Cuándo lo usaría:** si varias pantallas modificaran el mismo estado de cliente, si hubiera flujos
@@ -62,6 +63,7 @@ acciones para depurar. Para un estado global pequeño, consideraría antes Zusta
 | HTTP | Axios | `fetch` |
 | Datos del servidor | TanStack Query | Redux Toolkit, `useEffect` |
 | Guardar la sesión | `expo-secure-store` | AsyncStorage |
+| Verificar al dueño del teléfono | `expo-local-authentication` | Un PIN propio |
 | Formularios | React Hook Form | `useState` |
 | Estilos | `StyleSheet` y un tema propio | Unistyles |
 | Animaciones | Reanimated | `Animated` de React Native |
@@ -79,7 +81,8 @@ obligaría a crear una compilación de desarrollo.
 
 ### React Navigation
 
-Se usan tres navegadores: el de login, las pestañas y una pila sobre ellas para el detalle. La pila
+Se usan tres navegadores: el de login, las pestañas y una pila sobre ellas para el detalle y el cambio
+de contraseña. La pila
 es nativa (`native-stack`), así que la transición, el botón de volver y el gesto de iOS son los del
 sistema.
 
@@ -87,7 +90,7 @@ Las pantallas privadas **solo se montan si hay sesión**. Al cerrarla desaparece
 depender de una redirección en cada pantalla.
 
 **Por qué no Expo Router:** es una buena opción cuando importan las rutas por archivo, los enlaces
-profundos o la web. Aquí hay cinco pantallas y ninguna de esas necesidades. La configuración
+profundos o la web. Aquí hay pocas pantallas y ninguna de esas necesidades. La configuración
 explícita deja ver en un solo lugar qué es público y qué es privado.
 
 ### Axios
@@ -140,13 +143,31 @@ desbloqueado y no pasa a otro teléfono. La contraseña nunca se guarda.
 **Por qué no cifrar a mano** con una librería como crypto-js: la clave tendría que estar en la app,
 de donde se puede extraer. Keychain y Keystore resuelven justamente dónde guardar la clave.
 
+### expo-local-authentication
+
+El bloqueo de la app es opcional y se activa en el perfil. Usa la huella, el rostro o el código del
+teléfono, así que la app nunca ve ni guarda datos biométricos.
+
+- Se pide al abrir la app y al volver tras un minuto en segundo plano, pero no justo después de iniciar
+  sesión con la contraseña.
+- Al bloquearse, las pantallas privadas **se desmontan** en lugar de taparse. Así no quedan ventanas
+  abiertas encima ni contenido accesible para un lector de pantalla. A cambio, se pierde un formulario
+  a medio llenar.
+- Activarlo o desactivarlo también exige verificarse.
+
+**Por qué no un PIN propio:** habría que guardarlo, limitar los intentos y ofrecer una forma de
+recuperarlo. El sistema operativo ya resuelve todo eso.
+
+**A cambio:** protege el acceso a la app en ese teléfono, pero no sustituye la autenticación del
+servidor. En Expo Go, iOS pide el código en lugar de Face ID.
+
 ### React Hook Form
 
 Reúne valores, validación y errores, y permite reglas entre campos. Una transferencia inmediata no
 puede superar el saldo, pero una programada sí, porque se cobra más adelante. Al cambiar entre
 «Ahora» y «Programar», el valor se valida de nuevo.
 
-**Por qué no un esquema con Zod:** son dos formularios con pocas reglas. Se justificaría al crecer
+**Por qué no un esquema con Zod:** son tres formularios con pocas reglas. Se justificaría al crecer
 las validaciones o para comprobar también las respuestas del servidor.
 
 ### StyleSheet y un tema propio
@@ -224,7 +245,8 @@ mano en Android y iOS.
 | Datos inválidos | Limita caracteres y longitud, y elimina caracteres invisibles |
 | Envío accidental | Pide confirmación antes de transferir |
 | Envío duplicado | No reintenta y bloquea el botón mientras envía |
-| Miradas ajenas | Permite ocultar el saldo |
+| Teléfono desbloqueado en otras manos | Bloqueo opcional con huella, rostro o código |
+| Miradas ajenas | Permite ocultar el saldo, también por defecto |
 
 **Sobre la inyección SQL:** validar en la app mejora los datos, pero no es una barrera de seguridad,
 porque un atacante puede llamar a la API directamente. La inyección se evita en el servidor con
@@ -237,7 +259,7 @@ Quedaron fuera del alcance de la prueba. Para producción, este sería el orden:
 
 1. **Clave de idempotencia en `POST /transfer`**, para que el servidor descarte un envío repetido.
    Requiere cambiar la API.
-2. **Renovación del token y bloqueo por inactividad**, con biometría para volver a entrar.
+2. **Renovación del token** y cierre de las demás sesiones al cambiar la contraseña.
 3. **Validar las respuestas del servidor** en ejecución. TypeScript no comprueba lo que llega por la
    red.
 4. **Integración continua con ESLint**, comprobación de tipos y pruebas en cada cambio.

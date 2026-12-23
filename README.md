@@ -1,11 +1,12 @@
 # BancoXYZ
 
 Aplicación bancaria de demostración hecha con React Native y Expo: inicio de sesión, saldo,
-transferencias inmediatas o programadas, listado con filtros y detalle de cada transferencia.
+transferencias inmediatas o programadas, listado con filtros, detalle de cada transferencia y perfil
+con cambio de contraseña y bloqueo de la app.
 
-| Login | Inicio | Transferir | Movimientos |
-| --- | --- | --- | --- |
-| ![Pantalla de login](docs/screenshots/login.png) | ![Pantalla de inicio con el saldo](docs/screenshots/home.png) | ![Confirmación de una transferencia](docs/screenshots/transfer.png) | ![Listado con filtros](docs/screenshots/transfer-list.png) |
+| Login | Inicio | Transferir | Movimientos | Perfil |
+| --- | --- | --- | --- | --- |
+| ![Pantalla de login](docs/screenshots/login.png) | ![Pantalla de inicio con el saldo](docs/screenshots/home.png) | ![Confirmación de una transferencia](docs/screenshots/transfer.png) | ![Listado con filtros](docs/screenshots/transfer-list.png) | ![Perfil con los ajustes de seguridad](docs/screenshots/profile.png) |
 
 ## Requisitos
 
@@ -46,8 +47,8 @@ pnpm typecheck       # Comprobación de tipos
 ```
 src/
   config/       Variables de entorno
-  features/     Un módulo por dominio: auth, account y transfers
-  navigation/   Navegación pública (login) y privada (pestañas y detalle)
+  features/     Un módulo por dominio: auth, account, transfers y profile
+  navigation/   Navegación pública (login) y privada (pestañas, detalle y cambio de contraseña)
   services/     Cliente HTTP, API simulada y almacenamiento seguro
   shared/       Componentes y utilidades comunes
   theme/        Colores, espaciado y tipografía
@@ -82,4 +83,12 @@ La documentación de la API no define estos puntos:
   limitadas por él.
 - El destinatario se identifica por su documento, porque `POST /transfer` no recibe un nombre.
 - `POST /transfer` también requiere el header `Authorization`, ya que puede responder 401.
-- La API simulada guarda los datos en memoria: se restablecen al reiniciar la app.
+- `POST /change-password` no existe en la documentación. Se simula y devuelve 400 si la contraseña
+  actual no es correcta, porque un 401 cerraría la sesión.
+- La API simulada guarda los datos en memoria: las transferencias y la contraseña se restablecen al
+  reiniciar la app.
+
+## Limitación en Expo Go
+
+El bloqueo de la app pide huella, rostro o código. En un iPhone con Face ID, Expo Go solo permite usar
+el código; Face ID requiere una app compilada.
