@@ -7,9 +7,12 @@ import { AmountField } from '@/shared/components/AmountField';
 import { Button } from '@/shared/components/Button';
 import { DateField } from '@/shared/components/DateField';
 import { TextField } from '@/shared/components/TextField';
+import { sanitizeText } from '@/shared/utils/text';
 import { colors, radius, spacing, typography } from '@/theme';
 
 import { countPanelFilters, NO_FILTERS, type TransferFilters } from '../utils/filterTransfers';
+
+const MAX_NAME_LENGTH = 60;
 
 type TransferFiltersPanelProps = {
   filters: TransferFilters;
@@ -29,7 +32,8 @@ export function TransferFiltersPanel({ filters, onChange }: TransferFiltersPanel
         label="Destinatario"
         placeholder="Buscar por nombre"
         value={filters.name}
-        onChangeText={(name) => update({ name })}
+        onChangeText={(name) => update({ name: sanitizeText(name) })}
+        maxLength={MAX_NAME_LENGTH}
         autoCorrect={false}
         returnKeyType="search"
       />

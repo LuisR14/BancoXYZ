@@ -12,6 +12,7 @@ type MockHandler = (body: unknown) => MockResult;
 const LATENCY_MS = process.env.NODE_ENV === 'test' ? 0 : 600;
 const PUBLIC_ROUTE = 'POST /login';
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
+const DOCUMENT = /^\d{1,20}$/;
 
 function login(body: unknown): MockResult {
   const { email, password } = body as LoginRequest;
@@ -29,7 +30,7 @@ function transfer(body: unknown): MockResult {
     Number.isFinite(value) &&
     value > 0 &&
     currency === database.balance.currency &&
-    payeerDocument.length > 0 &&
+    DOCUMENT.test(payeerDocument) &&
     ISO_DATE.test(transferDate) &&
     transferDate >= toIsoDate(new Date()) &&
     (isScheduled || value <= database.balance.accountBalance);

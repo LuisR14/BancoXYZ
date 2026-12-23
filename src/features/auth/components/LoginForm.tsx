@@ -12,13 +12,15 @@ import { ApiError } from '@/services/api/ApiError';
 import { Button } from '@/shared/components/Button';
 import { ErrorBanner } from '@/shared/components/ErrorBanner';
 import { TextField } from '@/shared/components/TextField';
+import { isValidEmail, sanitizeEmail } from '@/shared/utils/text';
 import { spacing } from '@/theme';
 
 import type { LoginRequest } from '../types';
 
 type LoginFormProps = { onSubmit: (credentials: LoginRequest) => Promise<void> };
 
-const EMAIL_PATTERN = /^\s*[^\s@]+@[^\s@]+\.[^\s@]+\s*$/;
+const MAX_EMAIL_LENGTH = 254;
+const MAX_PASSWORD_LENGTH = 128;
 
 const SHAKE_OFFSETS = [-8, 8, -5, 5, 0];
 
@@ -48,7 +50,7 @@ export function LoginForm({ onSubmit }: LoginFormProps) {
 
   const submit = handleSubmit(async ({ email, password }) => {
     try {
-      await onSubmit({ email: email.trim(), password });
+      await onSubmit({ email, password });
     } catch (error) {
       setError('root', { message: loginErrorMessage(error) });
       offsetX.set(withSequence(...SHAKE_OFFSETS.map((x) => withTiming(x, { duration: 60 }))));
@@ -62,7 +64,7 @@ export function LoginForm({ onSubmit }: LoginFormProps) {
         name="email"
         rules={{
           required: 'Ingresa tu correo.',
-          pattern: { value: EMAIL_PATTERN, message: 'Ingresa un correo válido.' },
+          validate: (email) => isValidEmail(email) || 'Ingresa un correo válido.',
         }}
         render={({ field }) => (
           <TextField
@@ -70,9 +72,10 @@ export function LoginForm({ onSubmit }: LoginFormProps) {
             label="Correo electrónico"
             placeholder="nombre@correo.com"
             value={field.value}
-            onChangeText={field.onChange}
+            onChangeText={(text) => field.onChange(sanitizeEmail(text))}
             onBlur={field.onBlur}
             error={errors.email?.message}
+            maxLength={MAX_EMAIL_LENGTH}
             editable={!isSubmitting}
             autoCapitalize="none"
             autoComplete="email"
@@ -96,9 +99,11 @@ export function LoginForm({ onSubmit }: LoginFormProps) {
             }}
             label="Contraseña"
             value={field.value}
+            // Sent exactly as typed: changing it would reject valid passwords.
             onChangeText={field.onChange}
             onBlur={field.onBlur}
             error={errors.password?.message}
+            maxLength={MAX_PASSWORD_LENGTH}
             editable={!isSubmitting}
             secureTextEntry
             autoCapitalize="none"

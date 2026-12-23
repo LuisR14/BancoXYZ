@@ -76,6 +76,7 @@ describe('transfers', () => {
     ['a value of zero', { value: 0 }],
     ['a past date', { transferDate: dateFromToday(-1) }],
     ['a missing payee', { payeerDocument: '' }],
+    ['a payee with SQL', { payeerDocument: "1' OR '1'='1" }],
   ])('rejects %s', async (_case, overrides) => {
     await expect(createTransfer(transferRequest(overrides))).rejects.toMatchObject({
       kind: 'invalid-request',

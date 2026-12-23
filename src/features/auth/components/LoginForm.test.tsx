@@ -25,8 +25,8 @@ it('requires both fields', async () => {
   expect(onSubmit).not.toHaveBeenCalled();
 });
 
-it('rejects a malformed email', async () => {
-  await submitForm('ana@correo', 'secret');
+it.each(['ana@correo', "' OR '1'='1'@correo.com"])('rejects the email %s', async (email) => {
+  await submitForm(email, 'secret');
 
   expect(await screen.findByText('Ingresa un correo válido.')).toBeTruthy();
   expect(onSubmit).not.toHaveBeenCalled();
