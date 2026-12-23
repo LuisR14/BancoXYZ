@@ -23,10 +23,10 @@ export function useCreateTransfer() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: createTransfer,
-    onSuccess: () =>
-      Promise.all([
-        queryClient.invalidateQueries({ queryKey: balanceQueryKey }),
-        queryClient.invalidateQueries({ queryKey: transfersQueryKey }),
-      ]),
+    // Also after an error: a request that timed out may still have been processed.
+    onSettled: () => {
+      void queryClient.invalidateQueries({ queryKey: balanceQueryKey });
+      void queryClient.invalidateQueries({ queryKey: transfersQueryKey });
+    },
   });
 }
