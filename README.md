@@ -1,11 +1,17 @@
 # BancoXYZ
 
-Aplicación bancaria de demostración hecha con React Native y Expo.
+Aplicación bancaria de demostración hecha con React Native y Expo: inicio de sesión, saldo,
+transferencias inmediatas o programadas y listado con filtros.
+
+| Login | Inicio | Transferir | Movimientos |
+| --- | --- | --- | --- |
+| ![Pantalla de login](docs/screenshots/login.png) | ![Pantalla de inicio con el saldo](docs/screenshots/home.png) | ![Confirmación de una transferencia](docs/screenshots/transfer.png) | ![Listado con filtros](docs/screenshots/transfer-list.png) |
 
 ## Requisitos
 
-- Node.js 22 o superior y pnpm 11
-- Expo Go, un simulador de iOS o un emulador de Android
+- Node.js 22 o superior
+- pnpm 11
+- Expo Go en un teléfono, un emulador de Android o un simulador de iOS
 
 ## Instalación y ejecución
 
@@ -16,17 +22,23 @@ pnpm install
 pnpm start
 ```
 
-Por defecto la app usa una API simulada, así que no necesita backend. Las credenciales
-de prueba están en `src/services/api/mock/mockDatabase.ts`.
+Después, pulsa `a` para abrir Android, `i` para abrir iOS o escanea el código QR con Expo Go.
 
-Para usar una API real, copia `.env.example` a `.env` y cambia sus valores.
+La app usa por defecto una API simulada, así que no necesita backend. Para entrar, usa las
+credenciales de prueba de
+[`mockDatabase.ts`](src/services/api/mock/mockDatabase.ts).
+
+### Usar una API real
+
+Copia `.env.example` a `.env`, define `EXPO_PUBLIC_API_URL` y pon
+`EXPO_PUBLIC_USE_MOCK_API=false`. No hay que cambiar código.
 
 ## Pruebas
 
 ```bash
-pnpm test
-pnpm test:coverage
-pnpm typecheck
+pnpm test            # Pruebas unitarias y de componentes
+pnpm test:coverage   # Con informe de cobertura
+pnpm typecheck       # Comprobación de tipos
 ```
 
 ## Estructura
@@ -34,9 +46,33 @@ pnpm typecheck
 ```
 src/
   config/       Variables de entorno
-  features/     Un módulo por dominio (auth, account, transfers): api, hooks, screens, types
-  navigation/   Navegación pública y privada
+  features/     Un módulo por dominio: auth, account y transfers
+  navigation/   Navegación pública (login) y privada (pestañas)
   services/     Cliente HTTP, API simulada y almacenamiento seguro
   shared/       Componentes y utilidades comunes
   theme/        Colores, espaciado y tipografía
 ```
+
+## Decisiones técnicas
+
+- **API simulada en la capa de red.** Se reemplaza solo el adaptador de Axios. Los
+  interceptores, los headers y el manejo de errores se ejecutan igual que con un servidor real.
+- **Sesión cifrada.** El token se guarda con `expo-secure-store` (Keychain en iOS, Keystore en
+  Android). Una respuesta 401 cierra la sesión.
+- **TanStack Query para los datos del servidor.** Gestiona caché, carga y errores, y actualiza el
+  saldo y el listado después de cada transferencia.
+- **Montos en centavos.** Los formularios y los filtros trabajan con enteros para evitar errores de
+  coma flotante.
+- **Fechas locales.** `YYYY-MM-DD` se calcula en la zona horaria del dispositivo, no en UTC.
+- **Reintentos seguros.** Si falla la conexión al transferir, la app pide revisar los movimientos
+  antes de repetir, porque el banco pudo haber procesado el envío.
+
+## Supuestos
+
+La documentación de la API no define estos puntos:
+
+- Las transferencias programadas aparecen en el listado, pero no descuentan saldo ni están
+  limitadas por él.
+- El destinatario se identifica por su documento, porque `POST /transfer` no recibe un nombre.
+- `POST /transfer` también requiere el header `Authorization`, ya que puede responder 401.
+- La API simulada guarda los datos en memoria: se restablecen al reiniciar la app.
