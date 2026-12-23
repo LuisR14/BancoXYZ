@@ -1,7 +1,7 @@
 # BancoXYZ
 
 Aplicación bancaria de demostración hecha con React Native y Expo: inicio de sesión, saldo,
-transferencias inmediatas o programadas y listado con filtros.
+transferencias inmediatas o programadas, listado con filtros y detalle de cada transferencia.
 
 | Login | Inicio | Transferir | Movimientos |
 | --- | --- | --- | --- |
@@ -47,7 +47,7 @@ pnpm typecheck       # Comprobación de tipos
 src/
   config/       Variables de entorno
   features/     Un módulo por dominio: auth, account y transfers
-  navigation/   Navegación pública (login) y privada (pestañas)
+  navigation/   Navegación pública (login) y privada (pestañas y detalle)
   services/     Cliente HTTP, API simulada y almacenamiento seguro
   shared/       Componentes y utilidades comunes
   theme/        Colores, espaciado y tipografía
@@ -59,6 +59,10 @@ src/
   interceptores, los headers y el manejo de errores se ejecutan igual que con un servidor real.
 - **Sesión cifrada.** El token se guarda con `expo-secure-store` (Keychain en iOS, Keystore en
   Android). Una respuesta 401 cierra la sesión.
+- **Entradas validadas.** El correo y el documento solo aceptan los caracteres permitidos, y los
+  textos tienen longitud máxima y se limpian de caracteres invisibles. La contraseña se envía sin
+  cambios. Esto reduce datos inválidos, pero no reemplaza al servidor: la inyección SQL se evita allí,
+  con consultas parametrizadas.
 - **TanStack Query para los datos del servidor.** Gestiona caché, carga y errores, y actualiza el
   saldo y el listado después de cada transferencia.
 - **Montos en centavos.** Los formularios y los filtros trabajan con enteros para evitar errores de
