@@ -12,6 +12,7 @@ import { ApiError } from '@/services/api/ApiError';
 import { Button } from '@/shared/components/Button';
 import { ErrorBanner } from '@/shared/components/ErrorBanner';
 import { TextField } from '@/shared/components/TextField';
+import { MAX_PASSWORD_LENGTH } from '@/shared/utils/password';
 import { isValidEmail, sanitizeEmail } from '@/shared/utils/text';
 import { spacing } from '@/theme';
 
@@ -20,7 +21,6 @@ import type { LoginRequest } from '../types';
 type LoginFormProps = { onSubmit: (credentials: LoginRequest) => Promise<void> };
 
 const MAX_EMAIL_LENGTH = 254;
-const MAX_PASSWORD_LENGTH = 128;
 
 const SHAKE_OFFSETS = [-8, 8, -5, 5, 0];
 

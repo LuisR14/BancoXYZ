@@ -12,6 +12,7 @@ export type MainStackParamList = {
   Tabs: NavigatorScreenParams<MainTabParamList> | undefined;
   /** The API does not identify transfers, so the screen receives the whole object. */
   TransferDetail: { transfer: Transfer };
+  ChangePassword: undefined;
 };
 
 export type MainStackScreenProps<Name extends keyof MainStackParamList> = NativeStackScreenProps<

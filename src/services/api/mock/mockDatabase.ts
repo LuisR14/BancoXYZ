@@ -25,6 +25,7 @@ function payee(document: string): Transfer['payeer'] {
 function createDatabase() {
   return {
     user: { id: 1, name: 'Usuario Demo', email: DEMO_CREDENTIALS.email },
+    password: DEMO_CREDENTIALS.password as string,
     balance: { currency: 'BRL', accountBalance: 5000 },
     transfers: [
       { value: 250.5, date: daysFromToday(-2), currency: 'BRL', payeer: payee('11122233344') },

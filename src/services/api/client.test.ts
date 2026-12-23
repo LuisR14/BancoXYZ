@@ -1,4 +1,4 @@
-import { login } from '@/features/auth/api/authApi';
+import { changePassword, login } from '@/features/auth/api/authApi';
 import { getBalance } from '@/features/account/api/accountApi';
 import { createTransfer, getTransfers } from '@/features/transfers/api/transfersApi';
 import { toIsoDate } from '@/shared/utils/date';
@@ -50,6 +50,25 @@ describe('authentication', () => {
 
     await expect(getBalance()).rejects.toMatchObject({ kind: 'unauthorized' });
     expect(onSessionExpired).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('password change', () => {
+  beforeEach(async () => setAccessToken((await login(DEMO_CREDENTIALS)).token));
+
+  it('replaces the password used to sign in', async () => {
+    const newPassword = 'Nueva5678';
+    await changePassword({ currentPassword: DEMO_CREDENTIALS.password, newPassword });
+
+    await expect(login(DEMO_CREDENTIALS)).rejects.toMatchObject({ kind: 'unauthorized' });
+    await expect(login({ ...DEMO_CREDENTIALS, password: newPassword })).resolves.toBeTruthy();
+  });
+
+  it('keeps the session when the current password is wrong', async () => {
+    const request = { currentPassword: 'wrong', newPassword: 'Nueva5678' };
+
+    await expect(changePassword(request)).rejects.toMatchObject({ kind: 'invalid-request' });
+    expect(onSessionExpired).not.toHaveBeenCalled();
   });
 });
 

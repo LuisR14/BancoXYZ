@@ -1,10 +1,11 @@
 import { AxiosError, type AxiosAdapter, type AxiosResponse } from 'axios';
 
-import type { LoginRequest } from '@/features/auth/types';
+import type { ChangePasswordRequest, LoginRequest } from '@/features/auth/types';
 import type { TransferRequest } from '@/features/transfers/types';
 import { isFutureDate, toIsoDate } from '@/shared/utils/date';
+import { isStrongPassword } from '@/shared/utils/password';
 
-import { database, DEMO_CREDENTIALS, MOCK_TOKEN, recordTransfer } from './mockDatabase';
+import { database, MOCK_TOKEN, recordTransfer } from './mockDatabase';
 
 type MockResult = { status: number; data: unknown };
 type MockHandler = (body: unknown) => MockResult;
@@ -17,10 +18,22 @@ const DOCUMENT = /^\d{1,20}$/;
 function login(body: unknown): MockResult {
   const { email, password } = body as LoginRequest;
   const isValid =
-    email.trim().toLowerCase() === DEMO_CREDENTIALS.email && password === DEMO_CREDENTIALS.password;
+    email.trim().toLowerCase() === database.user.email && password === database.password;
   return isValid
     ? { status: 200, data: { token: MOCK_TOKEN, user: database.user } }
     : { status: 401, data: null };
+}
+
+function changePassword(body: unknown): MockResult {
+  const { currentPassword, newPassword } = body as ChangePasswordRequest;
+  const isValid =
+    currentPassword === database.password &&
+    newPassword !== currentPassword &&
+    isStrongPassword(newPassword);
+  if (!isValid) return { status: 400, data: null };
+
+  database.password = newPassword;
+  return { status: 200, data: null };
 }
 
 function transfer(body: unknown): MockResult {
@@ -42,6 +55,7 @@ function transfer(body: unknown): MockResult {
 
 const routes: Record<string, MockHandler> = {
   [PUBLIC_ROUTE]: login,
+  'POST /change-password': changePassword,
   'GET /balance': () => ({ status: 200, data: { ...database.balance } }),
   'POST /transfer': transfer,
   'GET /transferlist': () => ({ status: 200, data: [...database.transfers] }),
