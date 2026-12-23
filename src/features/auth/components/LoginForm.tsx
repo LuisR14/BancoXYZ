@@ -1,8 +1,7 @@
 import { useRef, type ComponentRef } from 'react';
 import { Controller, useForm } from 'react-hook-form';
-import { StyleSheet, Text, View, type TextInput } from 'react-native';
+import { StyleSheet, View, type TextInput } from 'react-native';
 import Animated, {
-  FadeIn,
   useAnimatedStyle,
   useSharedValue,
   withSequence,
@@ -11,8 +10,9 @@ import Animated, {
 
 import { ApiError } from '@/services/api/ApiError';
 import { Button } from '@/shared/components/Button';
+import { ErrorBanner } from '@/shared/components/ErrorBanner';
 import { TextField } from '@/shared/components/TextField';
-import { colors, radius, spacing, typography } from '@/theme';
+import { spacing } from '@/theme';
 
 import type { LoginRequest } from '../types';
 
@@ -109,13 +109,7 @@ export function LoginForm({ onSubmit }: LoginFormProps) {
           />
         )}
       />
-      {errors.root && (
-        <Animated.View entering={FadeIn.duration(200)} style={styles.alert}>
-          <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={styles.alertText}>
-            {errors.root.message}
-          </Text>
-        </Animated.View>
-      )}
+      {errors.root?.message && <ErrorBanner message={errors.root.message} />}
       <View style={styles.action}>
         <Button title="Iniciar sesión" isLoading={isSubmitting} onPress={() => void submit()} />
       </View>
@@ -125,11 +119,5 @@ export function LoginForm({ onSubmit }: LoginFormProps) {
 
 const styles = StyleSheet.create({
   form: { gap: spacing.md },
-  alert: {
-    padding: spacing.md,
-    borderRadius: radius.sm,
-    backgroundColor: colors.dangerSurface,
-  },
-  alertText: { ...typography.caption, color: colors.danger },
   action: { marginTop: spacing.sm },
 });
