@@ -8,26 +8,36 @@ import { colors, radius, spacing, typography } from '@/theme';
 
 type DateFieldProps = {
   label: string;
-  value: Date;
+  /** null shows the placeholder. */
+  value: Date | null;
+  placeholder?: string;
   minimumDate?: Date;
+  maximumDate?: Date;
   onChange: (date: Date) => void;
 };
 
-export function DateField({ label, value, minimumDate, onChange }: DateFieldProps) {
+export function DateField({
+  label,
+  value,
+  placeholder = '',
+  minimumDate,
+  maximumDate,
+  onChange,
+}: DateFieldProps) {
   const [isOpen, setIsOpen] = useState(false);
-  const formattedValue = formatDate(toIsoDate(value));
+  const text = value ? formatDate(toIsoDate(value)) : placeholder;
 
   return (
     <View style={styles.container}>
       <Text style={styles.label}>{label}</Text>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={`${label}: ${formattedValue}`}
+        accessibilityLabel={`${label}: ${text}`}
         accessibilityState={{ expanded: isOpen }}
         onPress={() => setIsOpen((current) => !current)}
         style={styles.field}
       >
-        <Text style={styles.value}>{formattedValue}</Text>
+        <Text style={[styles.value, !value && styles.placeholder]}>{text}</Text>
         <Ionicons name="calendar-outline" size={22} color={colors.textMuted} />
       </Pressable>
       {isOpen && (
@@ -35,8 +45,9 @@ export function DateField({ label, value, minimumDate, onChange }: DateFieldProp
           mode="date"
           display={Platform.OS === 'ios' ? 'inline' : 'default'}
           accentColor={colors.primary}
-          value={value}
+          value={value ?? maximumDate ?? new Date()}
           minimumDate={minimumDate}
+          maximumDate={maximumDate}
           onValueChange={(_event, date) => {
             setIsOpen(false);
             onChange(date);
@@ -63,4 +74,5 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
   },
   value: { ...typography.body, color: colors.text },
+  placeholder: { color: colors.textMuted },
 });
