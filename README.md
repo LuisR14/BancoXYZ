@@ -55,6 +55,9 @@ src/
 
 ## Decisiones técnicas
 
+Resumen de las principales. El motivo de cada librería, las alternativas y los límites están en
+[Decisiones técnicas](docs/DECISIONES.md).
+
 - **API simulada en la capa de red.** Se reemplaza solo el adaptador de Axios. Los
   interceptores, los headers y el manejo de errores se ejecutan igual que con un servidor real.
 - **Sesión cifrada.** El token se guarda con `expo-secure-store` (Keychain en iOS, Keystore en
