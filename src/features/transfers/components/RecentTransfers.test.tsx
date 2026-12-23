@@ -19,7 +19,7 @@ function transfer(name: string, date: string): Transfer {
 function renderSection() {
   return render(
     <QueryClientProvider client={queryClient}>
-      <RecentTransfers />
+      <RecentTransfers onSelect={jest.fn()} />
     </QueryClientProvider>,
   );
 }

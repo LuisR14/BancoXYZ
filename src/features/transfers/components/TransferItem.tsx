@@ -1,5 +1,5 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { formatDate, isFutureDate } from '@/shared/utils/date';
 import { formatMoney } from '@/shared/utils/money';
@@ -7,14 +7,19 @@ import { colors, spacing, typography } from '@/theme';
 
 import type { Transfer } from '../types';
 
-type TransferItemProps = { transfer: Transfer };
+type TransferItemProps = { transfer: Transfer; onPress: (transfer: Transfer) => void };
 
-export function TransferItem({ transfer }: TransferItemProps) {
+export function TransferItem({ transfer, onPress }: TransferItemProps) {
   const isScheduled = isFutureDate(transfer.date);
   const date = formatDate(transfer.date);
 
   return (
-    <View accessible style={styles.item}>
+    <Pressable
+      accessibilityRole="button"
+      accessibilityHint="Abre el detalle de la transferencia"
+      onPress={() => onPress(transfer)}
+      style={({ pressed }) => [styles.item, pressed && styles.pressed]}
+    >
       <View style={styles.icon}>
         <Ionicons
           name={isScheduled ? 'time-outline' : 'arrow-up-outline'}
@@ -29,12 +34,14 @@ export function TransferItem({ transfer }: TransferItemProps) {
         <Text style={styles.date}>{isScheduled ? `Programada: ${date}` : date}</Text>
       </View>
       <Text style={styles.value}>{formatMoney(transfer.value, transfer.currency)}</Text>
-    </View>
+      <Ionicons name="chevron-forward" size={16} color={colors.textMuted} />
+    </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
   item: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: 12 },
+  pressed: { opacity: 0.6 },
   icon: {
     width: 40,
     height: 40,

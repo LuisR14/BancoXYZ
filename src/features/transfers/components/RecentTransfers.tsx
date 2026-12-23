@@ -6,24 +6,27 @@ import { Skeleton } from '@/shared/components/Skeleton';
 import { colors, radius, spacing, typography } from '@/theme';
 
 import { useTransfers } from '../hooks/useTransfers';
+import type { Transfer } from '../types';
 import { TransferItem } from './TransferItem';
 
 const MAX_ITEMS = 3;
 
-export function RecentTransfers() {
+type RecentTransfersProps = { onSelect: (transfer: Transfer) => void };
+
+export function RecentTransfers({ onSelect }: RecentTransfersProps) {
   return (
     <View style={styles.section}>
       <Text accessibilityRole="header" style={styles.title}>
         Últimos movimientos
       </Text>
       <View style={styles.card}>
-        <RecentTransfersContent />
+        <RecentTransfersContent onSelect={onSelect} />
       </View>
     </View>
   );
 }
 
-function RecentTransfersContent() {
+function RecentTransfersContent({ onSelect }: RecentTransfersProps) {
   const { data: transfers, isError, refetch } = useTransfers();
 
   if (!transfers) {
@@ -48,7 +51,7 @@ function RecentTransfersContent() {
       key={`${transfer.date}-${transfer.payeer.document}-${index}`}
       entering={FadeInDown.delay(index * 80).duration(300)}
     >
-      <TransferItem transfer={transfer} />
+      <TransferItem transfer={transfer} onPress={onSelect} />
     </Animated.View>
   ));
 }

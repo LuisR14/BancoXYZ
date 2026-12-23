@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { FlatList, RefreshControl, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import type { MainTabScreenProps } from '@/navigation/types';
 import { Button } from '@/shared/components/Button';
 import { LoadError } from '@/shared/components/LoadError';
 import { ScreenHeader } from '@/shared/components/ScreenHeader';
@@ -11,11 +12,14 @@ import { colors, spacing, typography } from '@/theme';
 import { TransferFiltersPanel } from '../components/TransferFiltersPanel';
 import { TransferItem } from '../components/TransferItem';
 import { useTransfers } from '../hooks/useTransfers';
+import type { Transfer } from '../types';
 import { filterTransfers, NO_FILTERS } from '../utils/filterTransfers';
 
 const SKELETON_ROWS = 5;
 
-export function TransferListScreen() {
+type TransferListScreenProps = MainTabScreenProps<'TransferList'>;
+
+export function TransferListScreen({ navigation }: TransferListScreenProps) {
   const { data: transfers, isError, refetch } = useTransfers();
   const [filters, setFilters] = useState(NO_FILTERS);
   const [isRefreshing, setIsRefreshing] = useState(false);
@@ -27,6 +31,8 @@ export function TransferListScreen() {
     await refetch();
     setIsRefreshing(false);
   };
+
+  const openDetail = (transfer: Transfer) => navigation.navigate('TransferDetail', { transfer });
 
   const renderEmpty = () => {
     if (!transfers) {
@@ -63,7 +69,7 @@ export function TransferListScreen() {
         keyExtractor={(transfer, index) =>
           `${transfer.date}-${transfer.payeer.document}-${transfer.value}-${index}`
         }
-        renderItem={({ item }) => <TransferItem transfer={item} />}
+        renderItem={({ item }) => <TransferItem transfer={item} onPress={openDetail} />}
         ItemSeparatorComponent={Separator}
         ListHeaderComponent={
           <View style={styles.header}>

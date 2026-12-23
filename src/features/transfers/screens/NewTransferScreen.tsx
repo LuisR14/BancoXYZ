@@ -1,10 +1,9 @@
-import type { BottomTabScreenProps } from '@react-navigation/bottom-tabs';
 import { useState } from 'react';
 import { KeyboardAvoidingView, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useBalance } from '@/features/account/hooks/useBalance';
-import type { MainTabParamList } from '@/navigation/types';
+import type { MainTabScreenProps } from '@/navigation/types';
 import { ApiError } from '@/services/api/ApiError';
 import { ErrorBanner } from '@/shared/components/ErrorBanner';
 import { LoadError } from '@/shared/components/LoadError';
@@ -18,7 +17,7 @@ import { TransferSuccess } from '../components/TransferSuccess';
 import { useCreateTransfer } from '../hooks/useTransfers';
 import type { TransferRequest } from '../types';
 
-type NewTransferScreenProps = BottomTabScreenProps<MainTabParamList, 'NewTransfer'>;
+type NewTransferScreenProps = MainTabScreenProps<'NewTransfer'>;
 
 function transferErrorMessage(error: Error): string {
   const kind = error instanceof ApiError ? error.kind : 'unknown';

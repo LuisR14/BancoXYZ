@@ -1,46 +1,29 @@
-import Ionicons from '@expo/vector-icons/Ionicons';
-import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-import type { ComponentProps } from 'react';
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
-import { HomeScreen } from '@/features/account/screens/HomeScreen';
-import { NewTransferScreen } from '@/features/transfers/screens/NewTransferScreen';
-import { TransferListScreen } from '@/features/transfers/screens/TransferListScreen';
+import { TransferDetailScreen } from '@/features/transfers/screens/TransferDetailScreen';
 import { colors } from '@/theme';
 
-import type { MainTabParamList } from './types';
+import { MainTabNavigator } from './MainTabNavigator';
+import type { MainStackParamList } from './types';
 
-const Tab = createBottomTabNavigator<MainTabParamList>();
+const Stack = createNativeStackNavigator<MainStackParamList>();
 
-function tabIcon(name: ComponentProps<typeof Ionicons>['name']) {
-  return ({ color, size }: { color: string; size: number }) => (
-    <Ionicons name={name} color={color} size={size} />
-  );
-}
-
+/** Screens above the tabs cover the tab bar and use the native header and back gesture. */
 export function MainNavigator() {
   return (
-    <Tab.Navigator
-      screenOptions={{
-        headerShown: false,
-        tabBarActiveTintColor: colors.primary,
-        tabBarInactiveTintColor: colors.textMuted,
-      }}
-    >
-      <Tab.Screen
-        name="Home"
-        component={HomeScreen}
-        options={{ title: 'Inicio', tabBarIcon: tabIcon('home-outline') }}
+    <Stack.Navigator>
+      <Stack.Screen name="Tabs" component={MainTabNavigator} options={{ headerShown: false }} />
+      <Stack.Screen
+        name="TransferDetail"
+        component={TransferDetailScreen}
+        options={{
+          title: 'Detalle',
+          headerBackButtonDisplayMode: 'minimal',
+          headerShadowVisible: false,
+          headerStyle: { backgroundColor: colors.background },
+          headerTintColor: colors.primary,
+        }}
       />
-      <Tab.Screen
-        name="NewTransfer"
-        component={NewTransferScreen}
-        options={{ title: 'Transferir', tabBarIcon: tabIcon('swap-horizontal-outline') }}
-      />
-      <Tab.Screen
-        name="TransferList"
-        component={TransferListScreen}
-        options={{ title: 'Movimientos', tabBarIcon: tabIcon('list-outline') }}
-      />
-    </Tab.Navigator>
+    </Stack.Navigator>
   );
 }

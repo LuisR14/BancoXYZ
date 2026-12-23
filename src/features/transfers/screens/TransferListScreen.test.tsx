@@ -1,5 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen } from '@testing-library/react-native';
+import type { ComponentProps } from 'react';
 
 import { ApiError } from '@/services/api/ApiError';
 
@@ -10,6 +11,7 @@ import { TransferListScreen } from './TransferListScreen';
 jest.mock('../api/transfersApi');
 
 const mockGetTransfers = jest.mocked(getTransfers);
+const navigate = jest.fn();
 let queryClient: QueryClient;
 
 function transfer(name: string, value: number): Transfer {
@@ -17,9 +19,12 @@ function transfer(name: string, value: number): Transfer {
 }
 
 function renderScreen() {
+  const props = { navigation: { navigate } } as unknown as ComponentProps<
+    typeof TransferListScreen
+  >;
   return render(
     <QueryClientProvider client={queryClient}>
-      <TransferListScreen />
+      <TransferListScreen {...props} />
     </QueryClientProvider>,
   );
 }
@@ -43,6 +48,13 @@ it('filters by name and clears the filters when nothing matches', async () => {
   await fireEvent.press(screen.getByText('Limpiar filtros'));
   expect(screen.getByText('2 transferencias')).toBeTruthy();
   expect(screen.getByLabelText('Destinatario').props.value).toBe('');
+});
+
+it('opens the detail of the selected transfer', async () => {
+  await renderScreen();
+  await fireEvent.press(await screen.findByText('Bruno'));
+
+  expect(navigate).toHaveBeenCalledWith('TransferDetail', { transfer: transfer('Bruno', 200) });
 });
 
 it('filters by value and keeps the name when that filter is removed', async () => {

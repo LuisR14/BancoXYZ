@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
 
-import { DEMO_CREDENTIALS } from '@/services/api/mock/mockDatabase';
+import { DEMO_CREDENTIALS, MOCK_TOKEN } from '@/services/api/mock/mockDatabase';
 import { sessionStorage } from '@/services/storage/sessionStorage';
 
 import { App } from './App';
@@ -30,6 +30,24 @@ it('signs in, stores the session and signs out', async () => {
   await fireEvent.press(screen.getByLabelText('Cerrar sesión'));
   expect(await screen.findByText('Iniciar sesión')).toBeTruthy();
   expect(await sessionStorage.load()).toBeNull();
+});
+
+it('opens the detail of a transfer from the home screen', async () => {
+  await sessionStorage.save({
+    token: MOCK_TOKEN,
+    user: { id: 1, name: 'Ana', email: 'a@b.test' },
+  });
+  await render(<App />);
+
+  await fireEvent.press(await screen.findByText('Ana Souza'));
+  expect(await screen.findByText('Realizada')).toBeTruthy();
+  expect(screen.getByText('11122233344')).toBeTruthy();
+
+  // Signing out also clears the query cache, whose timers would outlive the test.
+  await fireEvent.press(
+    screen.getByLabelText('Cerrar sesión', { includeHiddenElements: true }),
+  );
+  expect(await screen.findByText('Iniciar sesión')).toBeTruthy();
 });
 
 it('returns to login when the stored session is no longer valid', async () => {
