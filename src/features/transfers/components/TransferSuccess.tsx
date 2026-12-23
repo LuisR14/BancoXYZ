@@ -1,10 +1,10 @@
-import Ionicons from '@expo/vector-icons/Ionicons';
-import { StyleSheet, Text, View } from 'react-native';
-import Animated, { FadeInDown, ZoomIn } from 'react-native-reanimated';
+import { StyleSheet, View } from 'react-native';
+import Animated, { FadeInDown } from 'react-native-reanimated';
 
 import { Button } from '@/shared/components/Button';
+import { SuccessMessage } from '@/shared/components/SuccessMessage';
 import { isFutureDate } from '@/shared/utils/date';
-import { colors, radius, spacing, typography } from '@/theme';
+import { colors, radius, spacing } from '@/theme';
 
 import type { TransferRequest } from '../types';
 import { TransferDetails } from './TransferDetails';
@@ -22,12 +22,11 @@ export function TransferSuccess({
 }: TransferSuccessProps) {
   return (
     <View style={styles.container}>
-      <Animated.View entering={ZoomIn.springify()} style={styles.icon}>
-        <Ionicons name="checkmark" size={44} color={colors.onPrimary} />
-      </Animated.View>
-      <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={styles.title}>
-        {isFutureDate(transfer.transferDate) ? 'Transferencia programada' : 'Transferencia enviada'}
-      </Text>
+      <SuccessMessage
+        title={
+          isFutureDate(transfer.transferDate) ? 'Transferencia programada' : 'Transferencia enviada'
+        }
+      />
       <Animated.View entering={FadeInDown.delay(150).duration(300)} style={styles.card}>
         <TransferDetails transfer={transfer} />
       </Animated.View>
@@ -41,15 +40,6 @@ export function TransferSuccess({
 
 const styles = StyleSheet.create({
   container: { alignItems: 'center', gap: spacing.lg, paddingTop: spacing.lg },
-  icon: {
-    width: 80,
-    height: 80,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: 40,
-    backgroundColor: colors.success,
-  },
-  title: { ...typography.subtitle, color: colors.text },
   card: {
     alignSelf: 'stretch',
     padding: spacing.md,
