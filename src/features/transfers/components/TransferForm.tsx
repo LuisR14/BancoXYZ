@@ -2,12 +2,14 @@ import { Controller, useForm } from 'react-hook-form';
 import { StyleSheet, View } from 'react-native';
 
 import type { Balance } from '@/features/account/types';
+import { AmountField } from '@/shared/components/AmountField';
 import { Button } from '@/shared/components/Button';
 import { DateField } from '@/shared/components/DateField';
 import { SegmentedControl } from '@/shared/components/SegmentedControl';
 import { TextField } from '@/shared/components/TextField';
 import { addDays, toIsoDate } from '@/shared/utils/date';
-import { formatCents, formatMoney } from '@/shared/utils/money';
+import { formatMoney } from '@/shared/utils/money';
+import { onlyDigits } from '@/shared/utils/text';
 import { spacing } from '@/theme';
 
 import type { TransferRequest } from '../types';
@@ -25,16 +27,10 @@ type FormValues = {
   scheduledDate: Date;
 };
 
-const MAX_AMOUNT_DIGITS = 11;
-
 const TIMING_OPTIONS = [
   { value: 'now', label: 'Ahora' },
   { value: 'scheduled', label: 'Programar' },
 ] as const;
-
-function onlyDigits(text: string): string {
-  return text.replace(/\D/g, '');
-}
 
 export function TransferForm({ balance, onSubmit }: TransferFormProps) {
   const {
@@ -96,17 +92,13 @@ export function TransferForm({ balance, onSubmit }: TransferFormProps) {
           },
         }}
         render={({ field }) => (
-          <TextField
+          <AmountField
             ref={field.ref}
             label={`Valor (${balance.currency})`}
-            value={formatCents(field.value)}
-            // Digits fill the amount from the right, as in a payment terminal.
-            onChangeText={(text) =>
-              field.onChange(Number(onlyDigits(text).slice(0, MAX_AMOUNT_DIGITS)))
-            }
+            cents={field.value}
+            onChangeCents={field.onChange}
             onBlur={field.onBlur}
             error={errors.cents?.message}
-            keyboardType="number-pad"
           />
         )}
       />
