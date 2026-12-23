@@ -8,3 +8,14 @@ export function toIsoDate(date: Date): string {
 export function isFutureDate(isoDate: string, today: Date = new Date()): boolean {
   return isoDate > toIsoDate(today);
 }
+
+/** Formats YYYY-MM-DD for display, e.g. "5 ene 2026". */
+export function formatDate(isoDate: string): string {
+  const [year = 0, month = 1, day = 1] = isoDate.split('-').map(Number);
+  // Built from its parts because parsing the string would read it as UTC.
+  return new Intl.DateTimeFormat('es', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  }).format(new Date(year, month - 1, day));
+}
