@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 
 import { deviceAuth } from '@/services/deviceAuth';
-import { DEMO_CREDENTIALS, MOCK_TOKEN } from '@/services/api/mock/mockDatabase';
+import { DEMO_CREDENTIALS, MOCK_TOKEN, resetDatabase } from '@/services/api/mock/mockDatabase';
 import { preferencesStorage } from '@/services/storage/preferencesStorage';
 import { sessionStorage } from '@/services/storage/sessionStorage';
 
@@ -21,6 +21,7 @@ jest.mock('expo-secure-store', () => ({
 
 beforeEach(() => {
   mockStore.clear();
+  resetDatabase();
   mockDeviceAuth.isAvailable.mockReset().mockResolvedValue(true);
   mockDeviceAuth.authenticate.mockReset().mockResolvedValue(true);
 });
@@ -118,5 +119,48 @@ it('explains how to enable the lock on a phone without a screen lock', async () 
   await fireEvent(await screen.findByLabelText('Bloqueo de la app'), 'valueChange', true);
   expect(await screen.findByText(/^Configura primero un código/)).toBeTruthy();
   expect((await preferencesStorage.load()).isAppLockEnabled).toBe(false);
+  await signOutFromProfile();
+});
+
+it('hides the balance at launch when the preference is on', async () => {
+  await saveSession();
+  await preferencesStorage.save({ isAppLockEnabled: false, isBalanceHidden: true });
+  await render(<App />);
+
+  expect(await screen.findByLabelText('Saldo oculto')).toBeTruthy();
+  await signOutFromProfile();
+});
+
+it('changes the password and requires the new one to sign in', async () => {
+  const signIn = async (password: string) => {
+    await fireEvent.changeText(
+      screen.getByLabelText('Correo electrónico'),
+      DEMO_CREDENTIALS.email,
+    );
+    await fireEvent.changeText(screen.getByLabelText('Contraseña'), password);
+    await fireEvent.press(screen.getByRole('button', { name: 'Iniciar sesión' }));
+  };
+  await saveSession();
+  await render(<App />);
+  await screen.findByText('Hola, Ana');
+  await fireEvent.press(screen.getByLabelText('Perfil', { exact: false }));
+  await fireEvent.press(await screen.findByLabelText('Cambiar contraseña'));
+
+  await fireEvent.changeText(
+    await screen.findByLabelText('Contraseña actual'),
+    DEMO_CREDENTIALS.password,
+  );
+  await fireEvent.changeText(screen.getByLabelText('Nueva contraseña'), 'Nueva5678');
+  await fireEvent.changeText(screen.getByLabelText('Repite la nueva contraseña'), 'Nueva5678');
+  await fireEvent.press(screen.getByRole('button', { name: 'Guardar contraseña' }));
+  expect(await screen.findByText('Contraseña actualizada')).toBeTruthy();
+
+  await fireEvent.press(screen.getByRole('button', { name: 'Volver al perfil' }));
+  await signOutFromProfile();
+  await signIn(DEMO_CREDENTIALS.password);
+  expect(await screen.findByText('Correo o contraseña incorrectos.')).toBeTruthy();
+
+  await signIn('Nueva5678');
+  expect(await screen.findByText('Hola, Usuario Demo')).toBeTruthy();
   await signOutFromProfile();
 });

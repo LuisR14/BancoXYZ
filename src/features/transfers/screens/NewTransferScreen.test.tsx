@@ -12,6 +12,11 @@ import { NewTransferScreen } from './NewTransferScreen';
 jest.mock('@/features/account/api/accountApi');
 jest.mock('../api/transfersApi');
 
+jest.mock('@react-native-community/datetimepicker', () => {
+  const { View } = jest.requireActual('react-native');
+  return { __esModule: true, default: (props: object) => <View {...props} testID="calendar" /> };
+});
+
 const mockCreateTransfer = jest.mocked(createTransfer);
 const navigate = jest.fn();
 let queryClient: QueryClient;
@@ -95,6 +100,23 @@ it('limits immediate transfers to the balance, but not scheduled ones', async ()
     value: 500.01,
     transferDate: toIsoDate(addDays(new Date(), 1)),
   });
+});
+
+it('schedules the transfer for the chosen date, from tomorrow on', async () => {
+  const tomorrow = addDays(new Date(), 1);
+  const chosen = addDays(new Date(), 10);
+  await fillForm('11122233344', '100');
+  await fireEvent.press(screen.getByRole('radio', { name: 'Programar' }));
+
+  await fireEvent.press(await screen.findByLabelText(/^Fecha de la transferencia/));
+  expect(screen.getByTestId('calendar').props.minimumDate).toEqual(tomorrow);
+  await fireEvent(screen.getByTestId('calendar'), 'valueChange', {}, chosen);
+  await press('Continuar');
+  await screen.findByText('Confirma la transferencia');
+  await press('Confirmar');
+
+  await screen.findByText('Transferencia programada');
+  expect(mockCreateTransfer.mock.calls[0]?.[0].transferDate).toBe(toIsoDate(chosen));
 });
 
 it.each([

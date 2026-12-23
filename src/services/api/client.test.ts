@@ -3,7 +3,7 @@ import { getBalance } from '@/features/account/api/accountApi';
 import { createTransfer, getTransfers } from '@/features/transfers/api/transfersApi';
 import { toIsoDate } from '@/shared/utils/date';
 
-import { setAccessToken, setSessionExpiredHandler } from './client';
+import { apiClient, setAccessToken, setSessionExpiredHandler } from './client';
 import { DEMO_CREDENTIALS, resetDatabase } from './mock/mockDatabase';
 
 const onSessionExpired = jest.fn();
@@ -88,6 +88,14 @@ describe('transfers', () => {
 
     expect((await getBalance()).accountBalance).toBe(5000);
     expect((await getTransfers())[0]?.date).toBe(transferDate);
+  });
+
+  it('treats a 200 response with an error status as a failure', async () => {
+    jest.spyOn(apiClient, 'post').mockResolvedValueOnce({ data: { status: 'error' } });
+
+    await expect(createTransfer(transferRequest())).rejects.toMatchObject({
+      kind: 'invalid-request',
+    });
   });
 
   it.each([

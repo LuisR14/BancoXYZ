@@ -10,6 +10,11 @@ import { TransferListScreen } from './TransferListScreen';
 
 jest.mock('../api/transfersApi');
 
+jest.mock('@react-native-community/datetimepicker', () => {
+  const { View } = jest.requireActual('react-native');
+  return { __esModule: true, default: (props: object) => <View {...props} testID="calendar" /> };
+});
+
 const mockGetTransfers = jest.mocked(getTransfers);
 const navigate = jest.fn();
 let queryClient: QueryClient;
@@ -70,6 +75,28 @@ it('filters by value and keeps the name when that filter is removed', async () =
   await fireEvent.press(screen.getByText('Quitar valor y fecha'));
   expect(screen.getByText('2 transferencias')).toBeTruthy();
   expect(screen.getByLabelText('Destinatario').props.value).toBe('n');
+});
+
+it('filters by the dates chosen in the calendar', async () => {
+  mockGetTransfers.mockResolvedValue([
+    { ...transfer('Ana', 100), date: '2026-01-05' },
+    { ...transfer('Bruno', 200), date: '2026-01-10' },
+    { ...transfer('Clara', 300), date: '2026-01-15' },
+  ]);
+  await renderScreen();
+  await screen.findByText('3 transferencias');
+  await fireEvent.press(screen.getByLabelText('Valor y fecha'));
+
+  await fireEvent.press(screen.getByLabelText('Desde: Cualquier fecha'));
+  await fireEvent(screen.getByTestId('calendar'), 'valueChange', {}, new Date(2026, 0, 6));
+  expect(screen.getByText('2 transferencias')).toBeTruthy();
+  expect(screen.queryByTestId('calendar')).toBeNull();
+
+  await fireEvent.press(screen.getByLabelText('Hasta: Cualquier fecha'));
+  expect(screen.getByTestId('calendar').props.minimumDate).toEqual(new Date(2026, 0, 6));
+  await fireEvent(screen.getByTestId('calendar'), 'valueChange', {}, new Date(2026, 0, 10));
+  expect(screen.getByText('1 transferencia')).toBeTruthy();
+  expect(screen.getByText('Bruno')).toBeTruthy();
 });
 
 it('explains when there are no transfers', async () => {
