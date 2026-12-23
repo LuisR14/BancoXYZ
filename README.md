@@ -11,7 +11,7 @@ con cambio de contraseña y bloqueo de la app.
 ## Requisitos
 
 - Node.js 22 o superior
-- pnpm 11
+- pnpm 11. Si no lo tienes, instálalo con `npm install -g pnpm@11`
 - Expo Go en un teléfono, un emulador de Android o un simulador de iOS
 
 ## Instalación y ejecución
