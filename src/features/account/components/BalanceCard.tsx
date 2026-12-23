@@ -12,9 +12,11 @@ import { useBalance } from '../hooks/useBalance';
 
 const AMOUNT_HEIGHT = 44;
 
-export function BalanceCard() {
+type BalanceCardProps = { isInitiallyHidden?: boolean };
+
+export function BalanceCard({ isInitiallyHidden = false }: BalanceCardProps) {
   const { data: balance, isError, refetch } = useBalance();
-  const [isHidden, setIsHidden] = useState(false);
+  const [isHidden, setIsHidden] = useState(isInitiallyHidden);
 
   return (
     <View style={styles.card}>

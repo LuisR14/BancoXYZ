@@ -4,10 +4,10 @@ import Animated, { FadeInDown } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useAuth } from '@/features/auth/context/AuthContext';
+import { usePreferences } from '@/features/profile/context/PreferencesContext';
 import { RecentTransfers } from '@/features/transfers/components/RecentTransfers';
 import { useTransfers } from '@/features/transfers/hooks/useTransfers';
 import type { MainTabScreenProps } from '@/navigation/types';
-import { IconButton } from '@/shared/components/IconButton';
 import { ScreenHeader } from '@/shared/components/ScreenHeader';
 import { colors, spacing } from '@/theme';
 
@@ -18,7 +18,8 @@ import { useBalance } from '../hooks/useBalance';
 type HomeScreenProps = MainTabScreenProps<'Home'>;
 
 export function HomeScreen({ navigation }: HomeScreenProps) {
-  const { user, signOut } = useAuth();
+  const { user } = useAuth();
+  const { isBalanceHidden } = usePreferences().preferences;
   const { refetch: refetchBalance } = useBalance();
   const { refetch: refetchTransfers } = useTransfers();
   const [isRefreshing, setIsRefreshing] = useState(false);
@@ -42,19 +43,10 @@ export function HomeScreen({ navigation }: HomeScreenProps) {
           />
         }
       >
-        <ScreenHeader
-          title={`Hola, ${user?.name ?? ''}`}
-          action={
-            <IconButton
-              icon="log-out-outline"
-              label="Cerrar sesión"
-              color={colors.primary}
-              onPress={() => void signOut()}
-            />
-          }
-        />
+        <ScreenHeader title={`Hola, ${user?.name ?? ''}`} />
         <Animated.View entering={FadeInDown.duration(350)}>
-          <BalanceCard />
+          {/* The key applies a change of the preference to a card that is already mounted. */}
+          <BalanceCard key={String(isBalanceHidden)} isInitiallyHidden={isBalanceHidden} />
         </Animated.View>
         <Animated.View entering={FadeInDown.delay(100).duration(350)} style={styles.actions}>
           <QuickAction

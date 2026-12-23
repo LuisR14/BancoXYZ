@@ -3,6 +3,7 @@ import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import type { ComponentProps } from 'react';
 
 import { HomeScreen } from '@/features/account/screens/HomeScreen';
+import { ProfileScreen } from '@/features/profile/screens/ProfileScreen';
 import { NewTransferScreen } from '@/features/transfers/screens/NewTransferScreen';
 import { TransferListScreen } from '@/features/transfers/screens/TransferListScreen';
 import { colors } from '@/theme';
@@ -40,6 +41,11 @@ export function MainTabNavigator() {
         name="TransferList"
         component={TransferListScreen}
         options={{ title: 'Movimientos', tabBarIcon: tabIcon('list-outline') }}
+      />
+      <Tab.Screen
+        name="Profile"
+        component={ProfileScreen}
+        options={{ title: 'Perfil', tabBarIcon: tabIcon('person-outline') }}
       />
     </Tab.Navigator>
   );

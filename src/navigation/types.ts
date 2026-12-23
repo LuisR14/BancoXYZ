@@ -6,7 +6,12 @@ import type { Transfer } from '@/features/transfers/types';
 
 export type AuthStackParamList = { Login: undefined };
 
-export type MainTabParamList = { Home: undefined; NewTransfer: undefined; TransferList: undefined };
+export type MainTabParamList = {
+  Home: undefined;
+  NewTransfer: undefined;
+  TransferList: undefined;
+  Profile: undefined;
+};
 
 export type MainStackParamList = {
   Tabs: NavigatorScreenParams<MainTabParamList> | undefined;

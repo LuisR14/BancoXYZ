@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { AuthProvider } from '@/features/auth/context/AuthContext';
+import { PreferencesProvider } from '@/features/profile/context/PreferencesContext';
 import { RootNavigator } from '@/navigation/RootNavigator';
 import { ApiError } from '@/services/api/ApiError';
 
@@ -27,8 +28,10 @@ export function App() {
     <SafeAreaProvider>
       <QueryClientProvider client={queryClient}>
         <AuthProvider>
-          <RootNavigator />
-          <StatusBar style="dark" />
+          <PreferencesProvider>
+            <RootNavigator />
+            <StatusBar style="dark" />
+          </PreferencesProvider>
         </AuthProvider>
       </QueryClientProvider>
     </SafeAreaProvider>

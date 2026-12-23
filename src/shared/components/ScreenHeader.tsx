@@ -1,22 +1,17 @@
-import type { ReactNode } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text } from 'react-native';
 
-import { colors, spacing, typography } from '@/theme';
+import { colors, typography } from '@/theme';
 
-type ScreenHeaderProps = { title: string; action?: ReactNode };
+type ScreenHeaderProps = { title: string };
 
-export function ScreenHeader({ title, action }: ScreenHeaderProps) {
+export function ScreenHeader({ title }: ScreenHeaderProps) {
   return (
-    <View style={styles.header}>
-      <Text accessibilityRole="header" style={styles.title}>
-        {title}
-      </Text>
-      {action}
-    </View>
+    <Text accessibilityRole="header" style={styles.title}>
+      {title}
+    </Text>
   );
 }
 
 const styles = StyleSheet.create({
-  header: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
-  title: { ...typography.title, flex: 1, color: colors.primary },
+  title: { ...typography.title, color: colors.primary },
 });

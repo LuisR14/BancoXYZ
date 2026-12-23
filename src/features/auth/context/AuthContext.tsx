@@ -17,6 +17,8 @@ import type { LoginRequest, Session, User } from '../types';
 
 type AuthContextValue = {
   isRestoring: boolean;
+  /** Whether the session comes from a previous launch instead of a login. */
+  isRestoredSession: boolean;
   user: User | null;
   signIn: (credentials: LoginRequest) => Promise<void>;
   signOut: () => Promise<void>;
@@ -27,6 +29,7 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 export function AuthProvider({ children }: PropsWithChildren) {
   const queryClient = useQueryClient();
   const [isRestoring, setIsRestoring] = useState(true);
+  const [isRestoredSession, setIsRestoredSession] = useState(false);
   const [user, setUser] = useState<User | null>(null);
 
   const activate = useCallback((session: Session) => {
@@ -38,6 +41,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
     async (credentials: LoginRequest) => {
       const session = await login(credentials);
       await sessionStorage.save(session);
+      setIsRestoredSession(false);
       activate(session);
     },
     [activate],
@@ -53,7 +57,11 @@ export function AuthProvider({ children }: PropsWithChildren) {
   useEffect(() => {
     sessionStorage
       .load()
-      .then((session) => session && activate(session))
+      .then((session) => {
+        if (!session) return;
+        setIsRestoredSession(true);
+        activate(session);
+      })
       // An unreadable session is treated as signed out.
       .catch(() => undefined)
       .finally(() => setIsRestoring(false));
@@ -65,8 +73,8 @@ export function AuthProvider({ children }: PropsWithChildren) {
   }, [signOut]);
 
   const value = useMemo(
-    () => ({ isRestoring, user, signIn, signOut }),
-    [isRestoring, user, signIn, signOut],
+    () => ({ isRestoring, isRestoredSession, user, signIn, signOut }),
+    [isRestoring, isRestoredSession, user, signIn, signOut],
   );
 
   return <AuthContext value={value}>{children}</AuthContext>;
