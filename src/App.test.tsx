@@ -27,7 +27,7 @@ it('signs in, stores the session and signs out', async () => {
   expect(await screen.findByText('Hola, Usuario Demo')).toBeTruthy();
   expect(await sessionStorage.load()).not.toBeNull();
 
-  await fireEvent.press(screen.getByText('Cerrar sesión'));
+  await fireEvent.press(screen.getByLabelText('Cerrar sesión'));
   expect(await screen.findByText('Iniciar sesión')).toBeTruthy();
   expect(await sessionStorage.load()).toBeNull();
 });
