@@ -20,7 +20,8 @@
     },
     "scheme": "bancoxyz",
     "plugins": [
-      "expo-secure-store"
+      "expo-secure-store",
+      "@react-native-community/datetimepicker"
     ],
     "platforms": [
       "ios",

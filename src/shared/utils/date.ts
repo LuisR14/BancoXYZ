@@ -9,6 +9,10 @@ export function isFutureDate(isoDate: string, today: Date = new Date()): boolean
   return isoDate > toIsoDate(today);
 }
 
+export function addDays(date: Date, days: number): Date {
+  return new Date(date.getFullYear(), date.getMonth(), date.getDate() + days);
+}
+
 /** Formats YYYY-MM-DD for display, e.g. "5 ene 2026". */
 export function formatDate(isoDate: string): string {
   const [year = 0, month = 1, day = 1] = isoDate.split('-').map(Number);
